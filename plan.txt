@@ -1,0 +1,758 @@
+miniLang: BUILDING OUR OWN LANGUAGE IN PYTHON
+
+
+WHAT WE HAVE SO FAR (a quick summary)
+
+miniLang is a small, working programming language, made to be easy for
+beginners. A program goes through three parts: the scanner splits the text
+into tokens, the compiler turns them into bytecode, and the VM runs it.
+
+What the language can do:
+
+    Numbers      5, 2.5, + - * /         6 / 3 prints 2, 0.1 + 0.2 prints 0.3
+    Text         "Hello" or 'Hello'      "Age: " + 25 gives Age: 25
+    true, false  and, or, not            if 0 { } is an error: conditions
+                                         must be true or false
+    Variables    x = 5
+    Decisions    if, else if, else
+    Loops        while x < 10 { }
+                 for i from 1 to 10 step 2 { }    (a negative step counts down)
+                 for fruit in fruits { }
+    Lists        fruits = ["apple", "banana"]     fruits[1] is the first item
+    Built-in     length(x), add(list, item), remove(list, number)
+    Functions    func, return, recursion
+    Comments     # to the end of the line
+
+Clear error messages with a line number, and --trace to watch the VM work.
+
+Files (the language is in the language folder, the website in website):
+    scanner.py, compiler.py, vm.py     the three parts of the language
+    main.py, mini.bat                  run a program: mini hello.ml
+    tests.py                           747 tests: python tests.py
+    8 sample programs (examples/)      hello, test, variables, loops,
+                                       functions, booleans, strings, lists
+    website/                           the website (see THE WEBSITE below)
+
+Now: the website. Phases 1 to 4 of 5 are done: the design, a playground that
+runs the real miniLang in the browser, the Learn and Reference pages, and How
+it works, which steps through a program one instruction at a time.
+Next: phase 5, Polish and publish (check it everywhere and put it online).
+
+
+STATUS
+
+    Step                      Status         File
+    1. VM                     Done           vm.py
+    2. Scanner                Done           scanner.py
+    3. Compiler               Done           compiler.py
+    4. Put it together        Done           main.py, mini.bat
+    5. Variables              Done           (added to the files above)
+    6. Decisions and loops    Done           (added to the files above)
+    7. Functions              Done           (added to the files above)
+    8. true, false, and, or   Done           (added to the files above)
+    9. Saved tests            Done           tests.py
+   10. Easier to use          Done           (added to the files above)
+   11. Text (strings)         Done           (added to the files above)
+   12. Lists                  Done           (added to the files above)
+   13. The website            In progress    website/ (see THE WEBSITE below)
+
+
+HOW TO RUN A PROGRAM
+
+In a terminal, in the language folder:
+
+    Git Bash:      ./mini.bat examples/hello.ml
+    PowerShell:    .\mini examples\hello.ml
+
+Add --trace at the end to also show every VM instruction. Press Ctrl+C to stop a
+program that never ends.
+
+To type just "mini examples/hello.ml" in Git Bash, run this once in each new terminal:
+
+    alias mini="$PWD/mini.bat"
+
+Sample programs (in language/examples): hello.ml, test.ml, variables.ml,
+loops.ml, functions.ml, booleans.ml, strings.ml, lists.ml
+
+To check that everything still works after a change, run the tests from the
+language folder:
+
+    python tests.py
+
+It ends with a line such as "747 of 747 tests passed", and shows the details of
+any test that failed.
+
+
+THE BIG PICTURE
+
+Every miniLang program goes through three stages:
+
+    source text      print 1 + 2 * 3
+        |
+     SCANNER         splits the text into tokens
+        |
+    tokens           PRINT  1  +  2  *  3
+        |
+     COMPILER        works out the order and writes instructions
+        |
+    bytecode         PUSH 1, PUSH 2, PUSH 3, MUL, ADD, PRINT
+        |
+     VM              carries out the instructions using a stack
+        |
+    output           7
+
+
+THE SCANNER FLOW
+
+The scanner reads the text one character at a time. The character it is looking
+at decides what happens next:
+
+    space or tab      skip it
+    #                 a comment: skip to the end of the line
+    end of line       make a NEWLINE token
+    a symbol          make a token for it: + - * / ( ) { } [ ] , = < >
+                      or a two-character one: == != <= >=
+    " or '            text: keep reading until the same kind of quote comes
+                      again, then make one STRING token. Everything in
+                      between is the text, exactly as typed. Text that
+                      reaches the end of the line is an error
+    a digit           keep reading digits, then make one NUMBER token
+    a letter          keep reading the word. Keywords (print, if, else, while,
+                      for, from, to, step, in, func, return, true, false, and,
+                      or, not) get their own token. Any other word makes a NAME
+                      token (a variable or function)
+    anything else     stop with an error
+
+It repeats this until the text runs out, then adds an EOF (end of file) token.
+
+Example: print (10 - 4) * 25
+
+    PRINT  (  NUMBER 10  -  NUMBER 4  )  *  NUMBER 25  EOF
+
+
+THE COMPILER FLOW
+
+The compiler reads the tokens from left to right. Each grammar rule is a method
+that handles its own part and calls the next rule for the rest:
+
+    statement         handles print, name = value, list[n] = value, if, while,
+        |             for, func, return and function calls
+        v
+    expression        handles or
+        |
+        v
+    and               handles and
+        |
+        v
+    not               handles not
+        |
+        v
+    comparison        handles comparisons such as < and ==
+        |
+        v
+    sum               handles + and -
+        |
+        v
+    term              handles * and /
+        |
+        v
+    unary             handles a minus sign in front, as in -5
+        |
+        v
+    item              handles [n] after a value, to take item n of a list
+        |
+        v
+    primary           handles a number, text, true, false, a variable, a call,
+                      a list such as [1, 2, 3], or ( expression )
+
+Rules lower down finish first, so * is compiled before +, and comparisons before
+and, which comes before or. Brackets go back up to expression, so whatever is
+inside them is compiled first.
+
+Example: print 1 + 2 * 3
+
+    PUSH 1    PUSH 2    PUSH 3    MUL    ADD    PRINT
+
+Loops and decisions use jumps. This is while x <= 3 { x = x + 1 }:
+
+    0  LOAD x
+    1  PUSH 3
+    2  LESS_EQUAL
+    3  JUMP_IF_FALSE 9      the condition is false, so leave the loop
+    4  LOAD x
+    5  PUSH 1
+    6  ADD
+    7  STORE x
+    8  JUMP 0               go back and check the condition again
+
+A for loop needs no new loop instruction. for i from 1 to 10 step 2 { ... } is
+compiled as if it were this while loop. The names with a dot are hidden
+variables: no program can use a name with a dot in it, so they cannot clash.
+
+    i.start = 1
+    i.end = 10
+    i.count = 0
+    i = i.start
+    while i <= i.end {             (i >= i.end when the step is negative)
+        ...
+        i.count = i.count + 1
+        i = i.start + i.count * 2
+    }
+
+i is worked out from the count each time, instead of adding the step again and
+again. With a decimal step such as 0.1, adding again and again would pile up the
+tiny errors in decimals.
+
+If the step is a variable, as in step s, the compiler cannot know whether the
+loop counts up or down. It saves the step as i.step, and the condition checks
+whether i.step is above 0 every time round, to choose between <= and >=.
+
+for fruit in fruits { ... } also needs no new loop instruction. It is compiled
+as if it were this while loop:
+
+    fruit.list = fruits            (a copy, so changing fruits inside the loop
+    fruit.count = 1                 does not change which items it goes through)
+    while fruit.count <= length(fruit.list) {
+        fruit = fruit.list[fruit.count]
+        ...
+        fruit.count = fruit.count + 1
+    }
+
+
+THE VM FLOW
+
+The VM takes a list of instructions and works through it from first to last,
+unless a jump or a function call sends it somewhere else.
+It keeps its working values on a stack: the last value put on is the first one
+taken off.
+
+    start with an empty stack
+        |
+        v
+    any instructions left? ---- no ----> stop
+        |            ^
+       yes           |
+        |            |
+        v            |
+    read the next    |
+    instruction      |
+        |            |
+        v            |
+    carry it out ----+
+
+What each instruction does:
+
+    PUSH n    put n on the stack (n can be a number, text, true or false)
+    ADD       take the top two values off, put their sum back (if two
+              decimals cancel out, as in 0.1 + 0.2 - 0.3, the answer is
+              exactly 0, not a tiny leftover error). If either value is
+              text, join them into one piece of text instead
+    SUB       take the top two values off, put their difference back
+              (the order of the two values matters here)
+    MUL       take the top two values off, put their product back
+    DIV       take the top two values off, divide, put the result back
+              (the order matters here too)
+    NEG       take the top value off, put its negative back
+    PRINT     take the top value off and print it. Text is printed
+              without its quotes. true and false are
+              printed in lower case, and decimals the way a person writes
+              them: 2 instead of 2.0, and 0.3 instead of 0.30000000000000004
+    STORE x   take the top value off and save it as x (a list is copied, so
+              b = a gives b its own list)
+    LOAD x    put x's value on the stack. Inside a function, the first time
+              it loads a list from outside, it makes its own copy, so the
+              function cannot change the outside list
+    POP       take the top value off and forget it
+
+    LESS, GREATER, LESS_EQUAL, GREATER_EQUAL, EQUAL, NOT_EQUAL
+              take the top two values off, compare them, put true or false back
+              (decimals are rounded to 15 digits first, as print does)
+    NOT       take the top value off, put back the opposite: true or false
+
+    CHECK_TRUE_FALSE word
+              stop with an error if the top value is not true or false
+              (used for the right side of "and" and "or")
+    CHECK_NUMBER word
+              stop with an error if the top value is not a number
+              (used for the start and end of a for loop)
+    CHECK_STEP
+              stop with an error if the top value is not a number, or is 0
+              (used for the step of a for loop, when it is a variable)
+    CHECK_LIST
+              stop with an error if the top value is not a list
+              (used for for ... in)
+
+    BUILD_LIST n
+              take n values off, put back one list holding them
+    GET_ITEM  take a position and a list off, put back that item of the list
+              (item 1 is the first). Stop with an error if there is no such item
+    SET_ITEM  take a value, a position and a list off, and put the value into
+              the list at that position
+    BUILT_IN name
+              run a built-in function: length, add or remove
+
+    JUMP n             continue from instruction n
+    JUMP_IF_FALSE n    take the top value off, and jump to n if it is false
+    JUMP_IF_FALSE_OR_POP n
+                       for "and": if the top value is false, leave it there as
+                       the answer and jump to n. Otherwise take it off
+    JUMP_IF_TRUE_OR_POP n
+                       for "or": the same, but jumping when the value is true
+    CALL n             remember where we are, then start the function at n
+    RETURN             go back to where the function was called
+
+The four instructions that make decisions (NOT and the three JUMP_IF ones) stop
+with an error if the value is not true or false.
+
+Variables are kept in a dictionary next to the stack, so the VM can find them by
+name at any time. Each function call gets its own dictionary, which is thrown
+away when the function returns. That is what makes recursion work.
+
+Example: print (1 + 2) * 3
+
+    instruction    stack afterwards
+    PUSH 1         1
+    PUSH 2         1  2
+    ADD            3
+    PUSH 3         3  3
+    MUL            9
+    PRINT          (empty)      prints 9
+
+
+THE WEBSITE
+
+The website explains miniLang and lets people try it. It lives in the website
+folder, next to the language folder.
+
+    Phase                         Status         Where
+    1. Setup and design           Done           website/
+    2. miniLang in the browser    Done           playground page
+    3. Learn and Reference        Done           learn, reference, changelog
+    4. How it works               Done           how-it-works page
+    5. Polish and publish         Next           (on the internet)
+
+How it is built:
+
+    Astro          builds the pages. Each page is a file in website/src/pages
+    React          for the parts people interact with (playground, visualizer)
+    Tailwind CSS   for the styling
+    Pyodide        runs Python inside the web browser, so the website can run
+                   the real scanner.py, compiler.py and vm.py. There is no
+                   second copy of the language to keep in step
+    Hosting        the finished site is plain files, so it can be hosted for
+                   free (GitHub Pages or Netlify)
+
+There is no server (backend). Programs run in each visitor's own browser,
+which is free and safer than running strangers' programs on a server. If we
+later want accounts or saved programs, the plan is to add FastAPI.
+
+Phase 1. Setup and design   [DONE]
+   Build:  git for the project, the language moved into its own folder, an
+           Astro site with React, MDX and Tailwind, the colours and fonts,
+           light and dark mode, the header, footer, page animations, the home
+           page, and placeholder pages for the rest
+   Learn:  how a site is built from components, and how design tokens (named
+           colours) keep the look consistent
+   Done:   the site builds, every link works, and the home page shows only
+           programs and outputs that really came from miniLang
+
+Phase 2. miniLang in the browser   [DONE]
+   Build:  Pyodide loads our Python files in the browser, in a background
+           worker so the page never freezes. Then the playground: an editor
+           (CodeMirror) with miniLang colours, a Run button, a Stop button for
+           endless loops, the sample programs, and links that share a program
+   Learn:  how Python can run inside a web page
+   Done:   hello.ml runs in the playground and prints the same as on the
+           command line, and an endless loop can be stopped
+
+   What was built:
+   - The playground page, with an editor that colours miniLang, suggests
+     keywords, and marks the line an error came from
+   - Run (or Ctrl+Enter), Stop, a menu of the 8 sample programs, Share, and
+     Start over. The program is kept when the page is reloaded
+   - Output appears while the program runs. A program that prints forever
+     keeps the last 5000 lines on screen and says how many were hidden
+   - Pyodide starts loading as soon as the page opens, and the site serves
+     it itself (copied in by website/scripts/copy-pyodide.mjs)
+   - Share links hold the program itself, compressed, after #code= in the
+     address. Nothing is sent to a server
+
+   How it was checked:
+   - All 732 tests pass inside Pyodide, and 20,296 programs print exactly
+     the same in Pyodide as in Python on the command line
+   - A test drove the real playground in Microsoft Edge: all 8 samples print
+     exactly what "mini" prints, errors show the same message and mark the
+     right line, an endless loop stops (a fresh Python is ready again in
+     about 3.5 seconds), a program that prints forever stays usable, and
+     share links and reloading keep the program. 25 of 25 checks passed
+   - Python was ready about 5 to 6 seconds after first opening the page with
+     nothing cached (on this computer). fib(20) takes about 0.7 seconds in
+     the browser, against 0.26 on the command line
+
+Phase 3. Learn and Reference   [DONE]
+   Build:  a tutorial for beginners, a reference for every feature, and a
+           changelog. Every example can be run on the page. A check script
+           runs every example and fails if its output does not match the page
+   Learn:  how to write documentation that cannot go out of date
+   Done:   every feature has a page, and the check script passes
+
+   What was built:
+   - Learn: 12 lessons for complete beginners, from a first print to a small
+     project (a report card), each with an exercise and a hidden answer
+   - Reference: 20 pages in 6 groups (basics, values, operators, control
+     flow, functions, running programs). Each gives the syntax, the exact
+     rules, examples, and every error message the feature can give. An
+     error messages page lists all of them, with links
+   - Changelog: the 13 steps, newest first, each with an example of what it
+     added. There are no dates, because the steps were not recorded with
+     dates
+   - The pages are Markdown files in website/src/content. A program is a
+     code block marked minilang, then a line "--- output", then exactly what
+     it prints, including the error message if it stops with one
+   - A Markdown plugin turns each of these into an example panel: coloured
+     code with line numbers, the output, and buttons to Run, Stop, Edit
+     (an editor appears in its place) and Open in playground. After a run
+     it says whether the output is the same as the page
+   - All examples share one Python, loaded the first time someone points at
+     a Run button, and kept while they move between pages. Without
+     JavaScript the code and its output are still shown
+   - The check script (npm run check:examples) runs every example and stops
+     the build if any prints something different from its page
+
+   How it was checked:
+   - 241 examples on 33 pages, all checked by the script in about 4 seconds
+   - A test drove the real pages in Microsoft Edge: it pressed Run on all
+     241 examples, moving between pages as a visitor would, and every one
+     printed what its page says. Edit, Reset, the error-line marker, Stop on
+     an endless loop and Open in playground all worked: 10 of 10 checks
+   - Changing an error message in vm.py made the check fail on exactly the
+     3 pages that show it, so the pages cannot silently go out of date
+   - 2,227 links between pages checked, none broken. The pages were looked at
+     in light and dark mode and on a phone-sized screen
+
+Phase 4. How it works   [DONE]
+   Build:  type a program and step through it: the tokens from the scanner,
+           the bytecode from the compiler, and the VM's stack after each
+           instruction. vm.py gets a trace that gives data instead of text
+   Learn:  how to turn what the VM does into an animation
+   Done:   any program can be stepped through, and the tests still pass
+
+   What was built:
+   - vm.py can now record each step as data: VM(record=True) keeps a list of
+     snapshots (the instruction, its line, the stack, the variables, how many
+     calls deep, and anything printed). --trace is built from the same
+     snapshots, and prints exactly what it printed before
+   - compiler.py has compile_program, which also says where each function's
+     code starts. compile_tokens works as before
+   - The How it works page: a program editor with 10 examples (or a program
+     sent from the playground with its new Step through button), then four
+     panels side by side: the tokens from the scanner, the bytecode from the
+     compiler, the VM's stack and variables, and the output
+   - Controls: Next and Previous (or the arrow keys), Play at four speeds, a
+     slider to jump to any step, and start and end. After each step a
+     sentence says what happened, with the real values, such as "Take 2 and
+     3 off the stack, and put back 2 x 3 = 6"
+   - The current line is marked in the editor, the current token line in the
+     scanner and the current instruction in the bytecode, and values slide
+     on and off the stack. Inside a function it says which one, and how many
+     calls deep
+   - Errors from any stage are shown where they happen: a scanner or
+     compiler error stops before the VM, a VM error marks the instruction
+     that failed. A program that never ends is cut off after 5,000 steps
+   - The page ends with a list of every instruction and what it does
+   - Movement is turned off for visitors who ask their system for less motion
+   - Following the current step: every panel (the program, the tokens, the
+     bytecode, the variables and the output) scrolls itself so the current
+     step stays in view. If the visitor scrolls a panel by hand, that panel
+     stops following, so it never pulls them back while they read, and a
+     "Follow the current step" button appears. Next, Previous, Play or that
+     button make it follow again
+   - On a laptop or desktop the panels are sized to fit the screen below the
+     controls, and pressing Next or Play scrolls the page so everything can
+     be seen at once. On a phone, the bar at the top also shows the stack
+     and the last line printed, so they stay in view while scrolling
+
+   How it was checked:
+   - The --trace output of all 8 sample programs (6,422 lines) is exactly the
+     same as before the change
+   - tests.py has a new group of checks for the step record: 747 of 747
+     tests pass
+   - The check script now also steps through all 241 examples on the Learn
+     and Reference pages: what the steps print must match the page, and every
+     instruction must have an explanation
+   - A test drove the real page in Microsoft Edge: stepping forwards and
+     back, Play, the arrow keys, all 10 examples, recursion 3 calls deep,
+     errors from each stage, an endless loop, and Step through from the
+     playground. 18 of 18 checks passed
+   - Looked at in light and dark mode and on a phone-sized screen
+   - After feedback (the compiler panel jumped back to the top while the
+     program played, and the panels could not all be seen at once): a second
+     test on a 1366 x 768 laptop screen checks that everything fits after
+     pressing Next, that scrolling a panel by hand is never undone, that the
+     Follow button and Next bring the current step back, and that the editor,
+     bytecode and output follow a long program to its end. 14 of 14 passed
+   - The same kind of problem was fixed elsewhere: output in the playground
+     and in the examples jumped to the bottom with every new line, even after
+     scrolling up to read (now it only follows while at the bottom), and the
+     Learn and Reference sidebar went back to the top on every page (now it
+     keeps its place). A third test checks these: 5 of 5 passed
+
+   Decisions:
+   - The browser runs the real vm.py and records every step at once, then the
+     page only moves through the list. Stepping back is then instant
+   - A limit of 5,000 steps keeps the page fast; the page says when a
+     program was cut off
+   - The explanations live in the website (instructions.ts), not in vm.py, so
+     the language stays small. The check script makes sure every instruction
+     in vm.py has one
+
+Phase 5. Polish and publish   [NEXT]
+   Build:  check every page on phones, with the keyboard and with a screen
+           reader, then put the site on the internet
+   Learn:  how a static site is published
+   Done:   the site has a public address
+
+
+HOW TO RUN THE WEBSITE
+
+In a terminal, in the website folder (needs Node.js 22.23.4 or newer):
+
+    npm install          once, to download what the site needs
+    npm run dev          then open http://localhost:4321
+    npm run build        makes the finished site in website/dist
+    npm run check        checks the code for mistakes
+
+website/README.md explains where everything is.
+
+Website decisions so far:
+- The language and the website are in separate folders: language and website
+- The colours are the "Phosphor" palette: green-grey paper with dark green by
+  day, and black with bright terminal green in dark mode. All colours are set
+  in one place, website/src/styles/global.css
+- The site follows the visitor's light or dark setting, and has a button to
+  switch. The choice is remembered
+- Fonts are part of the site, not loaded from Google, so visitors' browsers do
+  not contact other companies
+- Every program shown on the site must really run in miniLang and print what
+  the site says
+- Code is shown exactly as it is typed: >= is never drawn as one symbol
+- Animations are turned off for people who ask their computer for less motion
+- The site's syntax colours use the same keywords as scanner.py: when a
+  keyword is added to the language, it is added to
+  website/src/lib/highlight.ts too
+- After each step, plan.txt and report.txt are updated
+- Pyodide is served by the site itself, not from another company's server
+- The Learn and Reference pages are written in Markdown, and every program on
+  them is checked by running it. The check uses the site's own Markdown
+  parser, Pyodide and runner.py, so it checks exactly what visitors see. It
+  runs before every build, and a wrong page stops the build
+- Code blocks must be marked minilang (a program, which is checked), syntax
+  (the shape of a statement, never run) or text. Anything else stops the
+  check, so no program can slip onto a page unchecked
+- The examples on the docs pages show the expected output straight away, and
+  run in the browser only when asked, so the pages work without JavaScript
+  and do not download Python until someone presses Run
+- Lessons are numbered in their file names (03-text.md), but the addresses
+  are not (/learn/text), so lessons can be reordered without breaking links
+- The changelog lists steps, not dates or version numbers, because none were
+  recorded
+- The playground keeps a visitor's program in their own browser, and a share
+  link carries the program inside the link. There are no accounts and no
+  server
+- Stop works by throwing away the worker running the program and starting a
+  new one, because a running Python cannot be interrupted any other way
+  without special server settings that free hosting does not allow
+- The playground shows at most 5000 lines of output, the newest ones
+- The browser runs miniLang with Pyodide, not MicroPython. We tried
+  MicroPython first because it is a much smaller download (about 0.5 MB
+  instead of several MB). All 732 tests passed in it, and 20,269 of 20,296
+  test programs printed exactly the same as on the command line. But it
+  was 10 to 14 times slower (fib(20) took 3.6 seconds instead of 0.26),
+  gave "too many levels of nesting" after about 15 brackets instead of 100,
+  and rounded exact halfway numbers differently. Pyodide is the real
+  Python, so the website behaves exactly like "mini" on the command line.
+  The download only happens on the playground, once per visitor, and the
+  browser keeps it after that
+
+
+THE STEPS
+
+We start with the VM because it is the smallest part, and it shows us what the
+compiler needs to produce. Each step ends with something we can run.
+
+Step 1. The VM   [DONE: vm.py]
+   Build:  a loop that runs a hand-written list of instructions
+   Learn:  what a stack is, and how it can do arithmetic
+   Done:   the instructions for 1 + 2 * 3 print 7
+
+Step 2. The scanner   [DONE: scanner.py]
+   Build:  a function that turns text into a list of tokens
+   Learn:  how to read text one character at a time
+   Done:   "print 1 + 2" gives PRINT, 1, +, 2
+
+Step 3. The compiler   [DONE: compiler.py]
+   Build:  a parser that reads tokens and writes instructions
+   Learn:  grammar rules, and why * happens before +
+   Done:   1 + 2 * 3 gives 7, and (1 + 2) * 3 gives 9
+
+Step 4. Put it together   [DONE: main.py, mini.bat]
+   Build:  a main program that reads a file and runs all three stages
+   Learn:  how the stages connect, and how to report errors clearly
+   Done:   we can write a program in a file and run it
+
+   At this point miniLang is small but complete.
+
+Step 5. Variables   [DONE]
+   Build:  x = 5, then print x + 1
+   Learn:  how a language stores and looks up names
+   Done:   a program can save a value and use it later
+
+Step 6. Decisions and loops   [DONE]
+   Build:  comparisons, if and while
+   Learn:  how jump instructions move around in the bytecode
+   Done:   a program can count from 1 to 10
+
+Step 7. Functions   [DONE]
+   Build:  defining functions, calling them and returning values
+   Learn:  call frames, local variables and recursion
+   Done:   a recursive factorial function works
+
+Step 8. true, false, and, or, not   [DONE]
+   Build:  true and false as values, and the and, or and not operators
+   Learn:  short-circuiting: "false and x" never needs to look at x, so the
+           compiler jumps over it
+   Done:   print 1 < 2 shows true, and true + 1 gives a clear error
+
+Step 9. Saved tests   [DONE: tests.py]
+   Build:  a file that runs every sample and many small programs, and checks
+           hundreds of random calculations against Python
+   Learn:  how tests catch mistakes when we change the language
+   Done:   "python tests.py" passes, and fails when we break something on purpose
+
+Step 10. Easier to use   [DONE]
+   Build:  three changes that remove surprises for beginners:
+           - if, while, and, or and not only accept true or false
+           - 6 / 3 prints 2, and 0.1 + 0.2 prints 0.3 and equals 0.3
+           - a for loop: for i from 1 to 10 { ... }, with an optional step
+             that can also count down: for i from 10 to 1 step -1 { ... }
+   Learn:  a for loop can be built from the pieces a while loop already uses
+   Done:   if 0 { } gives a clear error, and the tests pass
+
+Step 11. Text (strings)   [DONE]
+   Build:  text in double or single quotes, joining with +, and == and !=
+           for text
+   Learn:  how the scanner reads a token that can contain spaces and symbols,
+           and how one instruction (ADD) can do different jobs for different
+           kinds of value
+   Done:   print "Hello, " + name works, and strings.ml prints what it should
+
+Step 12. Lists   [DONE]
+   Build:  lists such as ["apple", "banana"], items numbered from 1, changing
+           items, the built-in functions length, add and remove, and
+           for fruit in fruits { ... }
+   Learn:  how a value can hold other values, why copying matters, and how
+           built-in functions differ from the ones a program defines
+   Done:   lists.ml prints what it should, and the tests catch it when
+           copying is turned off
+
+Later, if we want: input from the user, more for text and lists, closures,
+classes.
+
+
+HOW WE WORK ON EACH STEP
+
+1. Understand the idea with a small example on paper.
+2. Write the code in small pieces.
+3. Run it, then try to break it.
+4. Move on only when the step makes sense.
+
+
+DECISIONS MADE SO FAR
+
+- The language is called miniLang
+- Each statement goes on its own line, with no semicolons
+- Comments start with #
+- Program files end in .ml
+- x = 5 both creates a variable and changes one that already exists
+- Blocks are marked with { }
+- A function can read variables from outside, but setting one inside a function
+  only affects that call
+- A function that does not return a value gives back 0
+- Functions cannot be defined inside other blocks
+- true and false are not numbers: true + 1 is an error, and 1 == true is false
+- if, while, and, or and not only accept true or false. if 0 { } is an error,
+  because 0 is a number. One rule with no exceptions is easier to learn, and it
+  catches mistakes such as using a number by accident
+- and and or always give back true or false
+- not comes after comparisons, so not x == 5 means not (x == 5)
+- Decimals are rounded to 15 digits when printed and when compared, so the tiny
+  errors in decimals never show: 0.1 + 0.2 prints 0.3, and 0.1 + 0.2 == 0.3 is
+  true. A whole number never shows .0, and whole numbers are compared exactly
+- for counts up by 1 unless a step is given, and includes the end if it lands
+  on it: for i from 1 to 3 gives 1, 2, 3, and for i from 1 to 10 step 4 gives
+  1, 5, 9
+- A negative step counts down: for i from 3 to 1 step -1 gives 3, 2, 1. It does
+  not count down by itself, because then for i from 1 to n would run with i = 1
+  and i = 0 when n is 0, instead of not running at all
+- If the start, end and step are plain numbers and the loop could never run,
+  as in for i from 10 to 1, that is an error that suggests adding step -1. With
+  variables, as in for i from 1 to n, a loop that does not run is allowed
+- step 0 is an error, because the loop would never end
+- The start, end and step are worked out once, before the loop starts.
+  Changing i inside the loop does not change the counting
+- After a for loop, the counter is one step past the end: 4 after
+  for i from 1 to 3
+- for, from, to and step are keywords, so they cannot be used as names
+- Text can be written in double quotes or single quotes. They mean the same
+  thing, and text ends with the same kind of quote it started with. To put
+  quotes inside text, use the other kind outside: '"miniLang"' prints
+  "miniLang", and "It's" prints It's. Text with both kinds inside is made by
+  joining: 'She said "' + "it's" + ' fine"'
+- Text is exactly what is typed between the quotes. There are no special
+  characters: a backslash is just a backslash, and a new line is another
+  print. This is simpler to learn, and nothing is lost for the future: a new
+  way of writing text, such as triple quotes for text with both kinds of quote
+  inside, can be added later without changing what any program means
+- Text must end on the same line it starts on
+- + with text on either side joins them, turning the other side into text:
+  "Age: " + 25 gives "Age: 25". + works from left to right, so
+  "Sum: " + 1 + 2 gives "Sum: 12", and "Sum: " + (1 + 2) gives "Sum: 3"
+- Text can be compared with == and != only. "5" == 5 is false: text never
+  equals a number. Alphabetical order (< and >) can come later
+- -, *, / and the order comparisons with text are errors, and text cannot be
+  used as a condition
+- The language code only uses parts of Python that also exist in small
+  Pythons such as MicroPython: no decimal module, and RecursionError is
+  looked up carefully. Printing numbers is done with plain text handling,
+  checked against the old way on 3 million numbers with no differences
+- length works on text too: length("hello") is 5. Other text functions, such
+  as upper case, are a later step
+- Lists are written in [ ], with items separated by commas. A list can hold
+  anything, including other lists: [1, "two", true, [3, 4]]. A long list can
+  be spread over several lines, and a comma after the last item is allowed
+- Items are numbered from 1, as people count: fruits[1] is the first item, and
+  fruits[length(fruits)] the last. This fits the for loop, which includes
+  both ends: for i from 1 to length(fruits). fruits[0] is an error that
+  explains lists start at 1. There are no negative item numbers
+- An item number past the end is an error that says how many items there are
+- There is one kind of list, which can grow. Many languages also have arrays,
+  which cannot grow, but beginners do not need both
+- The built-in functions are length(x), add(list, item) and
+  remove(list, number). add and remove change the list and also give it back,
+  so add(fruits, "fig") and fruits = add(fruits, "fig") both work. A program
+  cannot define a function with one of these names
+- Lists are copied whenever they are saved, so b = a gives b its own copy, and
+  a function gets a copy of the lists given to it. Changing a copy never
+  changes the original. A function that changes a list gives it back with
+  return. This is the same as for numbers and text, so there is one rule
+  for everything
+- A list prints with text items in quotes: ["apple", 2]. == and != compare
+  lists item by item. + does not join lists yet, and for ... in does not go
+  through text yet
+
+
+Step 13. The website   [IN PROGRESS: website/]
+   The website has its own phases: see THE WEBSITE above.
+
+
+NEXT: phase 5 of the website, Polish and publish.

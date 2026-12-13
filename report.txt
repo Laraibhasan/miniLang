@@ -1,0 +1,383 @@
+miniLang: BUILDING OUR OWN LANGUAGE
+
+We are building miniLang, a small programming language written in Python, with
+its own compiler and virtual machine (VM). The project is inspired by Robert
+Nystrom's book Crafting Interpreters, which teaches how languages work by
+building one. The goal is to learn how each part works as we build it.
+
+Like the second half of the book, miniLang compiles source text to bytecode
+(a list of simple instructions) and runs that bytecode on a stack-based VM. The
+book does this in C; we use Python, which is slower but simpler to work in.
+
+
+WHAT WE HAVE SO FAR (a quick summary)
+
+miniLang is a small, working programming language, made to be easy for
+beginners. A program goes through three parts: the scanner splits the text
+into tokens, the compiler turns them into bytecode, and the VM runs it.
+
+What the language can do:
+
+    Numbers      5, 2.5, + - * /         6 / 3 prints 2, 0.1 + 0.2 prints 0.3
+    Text         "Hello" or 'Hello'      "Age: " + 25 gives Age: 25
+    true, false  and, or, not            if 0 { } is an error: conditions
+                                         must be true or false
+    Variables    x = 5
+    Decisions    if, else if, else
+    Loops        while x < 10 { }
+                 for i from 1 to 10 step 2 { }    (a negative step counts down)
+                 for fruit in fruits { }
+    Lists        fruits = ["apple", "banana"]     fruits[1] is the first item
+    Built-in     length(x), add(list, item), remove(list, number)
+    Functions    func, return, recursion
+    Comments     # to the end of the line
+
+Clear error messages with a line number, and --trace to watch the VM work.
+
+Files (the language is in the language folder, the website in website):
+    scanner.py, compiler.py, vm.py     the three parts of the language
+    main.py, mini.bat                  run a program: mini hello.ml
+    tests.py                           747 tests: python tests.py
+    8 sample programs (examples/)      hello, test, variables, loops,
+                                       functions, booleans, strings, lists
+    website/                           the website (see THE WEBSITE below)
+
+Now: the website. Phases 1 to 4 of 5 are done: the design, a playground that
+runs the real miniLang in the browser, the Learn and Reference pages, and How
+it works, which steps through a program one instruction at a time.
+Next: phase 5, Polish and publish.
+
+
+THE STEPS IN BRIEF
+
+1. VM:                   runs a list of instructions using a stack
+2. Scanner:              splits source text into tokens
+3. Compiler:             turns tokens into instructions for the VM
+4. Put it together:      runs a program from a file through all three parts
+5. Variables:            saves values and uses them later
+6. Decisions and loops:  adds comparisons, if and while
+7. Functions:            adds calls, return values and recursion
+8. true and false:       adds true, false, and, or, not
+9. Saved tests:          checks everything still works after a change
+10. Easier to use:       strict true/false, tidier numbers, a for loop
+11. Text (strings):      adds text in quotes, joined with +
+12. Lists:               adds lists, length, add, remove and for ... in
+13. The website:         explains miniLang and lets people try it (in progress)
+
+After step 4 miniLang is small but complete. Steps 5 to 8 and 10 to 12 add
+features.
+The detailed plan is in plan.txt.
+
+Progress: the twelve steps of the language are done. The website (step 13)
+is in progress: phases 1 to 4 of 5 are done.
+
+
+THE WEBSITE
+
+We are building a website for miniLang, in five phases. Phases 1 to 4 are
+done.
+
+    1. Setup and design           Done
+    2. miniLang in the browser    Done: a playground to write and run programs
+    3. Learn and Reference        Done: a tutorial, a reference and a changelog
+    4. How it works               Done: step through a program stage by stage
+    5. Polish and publish         Next: check it everywhere and put it online
+
+What phase 1 did:
+
+- Put the project in git, so every change is saved with its history.
+- Moved the language into a language folder (with the sample programs in
+  language/examples), and started the site in a website folder. All 732
+  tests still pass after the move.
+- Built the site with Astro, React, MDX and Tailwind CSS. Node.js was
+  upgraded to version 26 for it.
+- Designed the look: the "Phosphor" colours (green-grey and dark green by
+  day, black and terminal green at night), light and dark mode, and smooth
+  changes between pages.
+- Made the home page: a sample program with its output, the three stages
+  shown with the real output of --trace for print 1 + 2 * 3, the main
+  features with small examples, and the twelve steps. Every program and
+  output on it was run through miniLang first.
+- Added pages for Learn, Reference, How it works, Playground and Changelog,
+  which say they are coming in later phases.
+
+How it works: the site is plain files, with no server. In phase 2, a tool
+called Pyodide will run our own Python files inside the visitor's browser, so
+the website always uses the real language and never needs a second copy of
+it.
+
+What phase 2 did:
+
+- Built the playground page. Visitors write a program in an editor that
+  colours miniLang, press Run (or Ctrl+Enter), and see what it prints. An
+  error shows the same message as on the command line, and its line is
+  marked in the editor. Stop ends a program that never finishes.
+- Added a menu with the 8 sample programs, a Share button that puts the
+  program into a link, and Start over. The program is kept on reload.
+- It runs our own scanner.py, compiler.py, vm.py and main.py inside Pyodide,
+  in the background so the page never freezes. The files are taken from the
+  language folder when the site is built, so the playground always runs the
+  current language.
+- Checked it in a real browser (Microsoft Edge) with an automatic test of 25
+  checks, all passing: every sample prints exactly what "mini" prints, and
+  errors, Stop, very long output, share links and reloading all work.
+
+What phase 3 did:
+
+- Wrote 12 lessons for complete beginners, from a first print to a small
+  project, each with an exercise and a hidden answer.
+- Wrote a reference with a page for every feature: 20 pages, each with the
+  syntax, the exact rules, examples, and every error message the feature can
+  give. One page lists all the error messages.
+- Wrote a changelog of the 13 steps, each with an example of what it added.
+- Every program on these pages can be run, edited, and opened in the
+  playground, right on the page. They share one Python, which loads the
+  first time someone presses Run.
+- Made the pages impossible to get wrong without noticing. A check script runs
+  all 241 examples through the real miniLang and stops the website from being
+  built if any of them prints something different from what its page says.
+  To test the check, we changed one error message in vm.py: it found the 3
+  pages that show that message straight away.
+- Checked it in Microsoft Edge: all 241 examples, run in the browser, print
+  exactly what their pages say, and Edit, Stop and Open in playground work.
+
+What phase 4 did:
+
+- Built the How it works page. Visitors type a program (or pick one of 10
+  examples, or press the new Step through button in the playground) and
+  run it one instruction at a time with Next, Previous, the arrow keys or
+  Play. Four panels show the tokens from the scanner, the bytecode from the
+  compiler, the VM's stack and variables, and the output, and the current
+  line is marked in each.
+- After every step a sentence says what happened, with the real values, for
+  example "Take 2 and 3 off the stack, and put back 2 x 3 = 6".
+- vm.py can now record each step as data instead of printing text. --trace
+  uses the same record and prints exactly what it did before (checked on
+  all 8 samples). compiler.py also says where each function starts.
+- tests.py checks the step record too: 747 of 747 tests pass. The check
+  script now also steps through all 241 examples on the Learn and Reference
+  pages.
+- Checked it in Microsoft Edge with 18 checks, all passing: stepping,
+  Play, every example, recursion, errors from each stage, an endless loop
+  (cut off after 5,000 steps) and Step through from the playground.
+- After feedback, made it easier to watch: each panel keeps the current step
+  in view, but stops following if the visitor scrolls it by hand (before,
+  the compiler panel jumped back while the program played). A "Follow the
+  current step" button, or Next, brings it back. On a laptop the panels now
+  fit on one screen, and on a phone the stack and output are repeated in the
+  bar at the top. Output in the playground and the examples no longer jumps
+  to the bottom while someone is reading higher up, and the sidebar keeps its
+  place between pages. Checked with 19 more browser checks, all passing.
+
+Choosing how to run miniLang in the browser:
+We first tried MicroPython, a small Python that is a much smaller download
+(about 0.5 MB instead of several MB). To make miniLang run in it we changed
+three things, none of which changes what any program prints:
+- vm.py no longer uses Python's decimal module to print numbers. It moves
+  the decimal point in the text itself. We compared the old and new way on
+  3 million numbers, and they printed exactly the same every time.
+- compiler.py no longer assumes RecursionError exists.
+- tests.py passes values into eval, which MicroPython needs.
+All 732 tests passed in MicroPython. We then ran 20,296 programs in both
+Pythons and compared the output: 20,269 were exactly the same. The others
+showed that MicroPython is 10 to 14 times slower (fib(20) took 3.6 seconds
+instead of 0.26), stops after about 15 nested brackets instead of 100, and
+rounds exact halfway numbers differently. So we chose Pyodide, which is the
+real Python and behaves exactly like the command line. The three changes
+stay, because they make the language easier to run anywhere.
+
+To run it: in the website folder, "npm install" once, then "npm run dev", and
+open http://localhost:4321. plan.txt has the details.
+
+
+WHAT WE HAVE BUILT
+
+miniLang is a working language. You write a program in a .ml file and run it
+from the terminal. It passes through three parts, each in its own file:
+
+1. The scanner (scanner.py) splits the text into tokens: numbers, text in
+   quotes, names, keywords and symbols.
+2. The compiler (compiler.py) checks that the tokens form a valid program and
+   turns them into bytecode. It uses recursive descent, where each grammar rule
+   is one method.
+3. The VM (vm.py) runs the bytecode. It keeps working values on a stack and
+   variables in dictionaries. Each function call gets its own variables.
+
+Three more files make it easy to use and to check:
+
+    main.py     reads the program file and runs the three parts in order
+    mini.bat    lets us type "mini" instead of "python main.py"
+    tests.py    checks that the language still works after a change
+
+
+WHAT THE LANGUAGE CAN DO
+
+    Numbers        whole numbers and decimals: 5, 2.5
+                   (6 / 3 prints 2, and 0.1 + 0.2 prints 0.3 and equals 0.3)
+    Text           in double or single quotes: print "Hello, " + name, and
+                   "Age: " + 25 gives Age: 25. To print quotes, use the other
+                   kind outside: print '"miniLang"' shows "miniLang"
+    true, false    print 1 < 2 shows true
+    Arithmetic     + - * / with brackets and negative numbers
+    Printing       print x + 1
+    Variables      x = 5
+    Comparisons    < > <= >= == !=
+    Logic          and, or, not (if, while, and, or and not only accept
+                   true or false, so if 0 { } is a clear error)
+    Decisions      if, else if, else
+    Loops          while, and for i from 1 to 10 (with an optional step,
+                   which can count down: for i from 10 to 1 step -1)
+    Lists          fruits = ["apple", "banana"], fruits[1] is the first item,
+                   fruits[2] = "fig" changes an item, and
+                   for fruit in fruits { } goes through them
+    Built-in       length(x), add(list, item), remove(list, number)
+    Functions      func, return, inputs, and functions that call themselves
+    Comments       # ignored until the end of the line
+
+Mistakes give a short message with a line number, for example:
+
+    Error on line 2: cannot divide by zero
+
+Adding --trace when running a program shows every VM instruction and the stack,
+which helps in seeing how the language works.
+
+
+WHAT A MINILANG PROGRAM LOOKS LIKE
+
+    # Print the factorials of 1 to 5: 1, 2, 6, 24, 120
+    func factorial(n) {
+        if n <= 1 {
+            return 1
+        }
+        return n * factorial(n - 1)
+    }
+
+    for i from 1 to 5 {
+        print factorial(i)
+    }
+
+The sample programs are hello.ml, test.ml, variables.ml, loops.ml,
+functions.ml, booleans.ml, strings.ml and lists.ml. plan.txt explains how to
+run them.
+
+
+HOW WE TESTED IT
+
+Running "python tests.py" checks:
+
+- that all eight sample programs print the expected answers
+- about 220 small programs, each testing one feature or one error message
+- 500 random calculations and comparisons, which must give the same results as
+  Python
+
+It reports something like "747 of 747 tests passed". To check that the tests
+really catch problems, we broke the VM on purpose, and the tests failed.
+
+
+LIMITATIONS
+
+Missing features:
+- Text can only be joined, compared with == and !=, and measured with length.
+  There is no alphabetical order (< and >), and no other text functions, such
+  as upper case.
+- Lists cannot be joined with +, sorted or searched yet, and for ... in only
+  goes through lists, not text.
+- A program cannot ask the user for input.
+- There is no "break" to leave a loop early.
+- There are no classes, and a program cannot use code from another file.
+
+Rules that restrict how programs are written:
+- A statement must fit on one line, apart from its { } block and a list in
+  [ ].
+- A function can read outside variables but cannot change them, including
+  the lists in them.
+- Functions cannot be defined inside other functions or blocks.
+- A function without a return gives back 0, which can hide a forgotten return.
+
+Technical limits:
+- It is slow, because our VM itself runs on top of Python.
+- Decimals are stored with tiny errors, as in Python. Printing and comparing
+  round to 15 digits to hide them, so 0.1 + 0.2 == 0.3 is true. The cost is
+  that two decimals which differ only after the 15th digit count as equal.
+  When two decimals cancel out in + or -, as in 0.3 - 0.1 - 0.1 - 0.1, the
+  answer is made exactly 0.
+- At most 10,000 function calls can be in progress at once.
+- Numbers written in a program can have at most 300 digits before the decimal
+  point.
+- Lists are copied every time they are saved, which is slow for very big
+  lists.
+- Only the first mistake in a program is reported.
+
+
+WHAT COULD COME NEXT
+
+1. Finish the website (phase 5)
+2. Input from the user
+3. More for text and lists: alphabetical order, upper case, joining and
+   sorting lists
+
+
+------------------------------------------------------------------------------
+
+OUR INSPIRATION: THE BOOK IN BRIEF
+
+CRAFTING INTERPRETERS by Robert Nystrom (2021)
+The gist of the book
+
+Crafting Interpreters teaches how programming languages work by having the
+reader build one. The language is called Lox, a small scripting language with
+variables, functions, closures, classes and inheritance. The reader implements
+it twice: first in Java in a simple way, then in C in a fast way. Everything is
+written by hand, and theory is introduced only when it is needed.
+
+
+PART I: WELCOME (chapters 1-3)
+
+Introduces the stages that code passes through on its way from text to a
+running program, explains how compilers and interpreters differ, and gives a
+tour of Lox.
+
+
+PART II: A TREE-WALK INTERPRETER (chapters 4-13)
+
+Builds "jlox" in Java. The focus is on understanding the concepts.
+
+- Scanning: splits source text into tokens such as names, numbers and symbols.
+- Parsing: arranges the tokens into a syntax tree, using a technique called
+  recursive descent.
+- Evaluating: runs the program by walking through that tree directly.
+- Language features: adds variables, control flow, functions, closures, classes
+  and inheritance one at a time.
+
+The result is a complete, working interpreter, but a slow one, because walking
+a tree in memory is inefficient.
+
+
+PART III: A BYTECODE VIRTUAL MACHINE (chapters 14-30)
+
+Builds "clox" in C. The focus is on speed and on what happens under the hood.
+
+- Bytecode: compiles Lox into compact, simple instructions instead of a tree.
+- Virtual machine: executes those instructions using a stack.
+- Pratt parsing: handles expressions and operator precedence compactly.
+- Built from scratch: hash tables, strings and memory management, which Java
+  provided for free in Part II.
+- Garbage collection: finds and frees memory the program no longer uses, with a
+  mark-sweep collector.
+- Language features: rebuilds functions, closures, classes and inheritance for
+  the new design.
+- Optimization: ends by profiling the virtual machine and speeding it up, with
+  faster hash table lookups and a more compact way to store values
+  (NaN boxing).
+
+
+MAIN TAKEAWAYS
+
+1. Languages are not magic. An interpreter is an ordinary program made of
+   understandable parts.
+2. Design involves trade-offs. The Java version is simpler to write, while the
+   C version takes more work but runs much faster.
+3. Building something is a good way to understand it. Implementing the same
+   language twice separates the ideas from the details of any one version.
+
+The full text is free to read at craftinginterpreters.com.

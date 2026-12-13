@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+
+# Website
+website/node_modules/
+website/dist/
+website/.astro/
+
+# Editors and OS
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Local secrets
+.env
+.env.*
+
+# Copied from node_modules by website/scripts/copy-pyodide.mjs
+website/public/pyodide/

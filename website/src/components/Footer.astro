@@ -1,0 +1,28 @@
+---
+import Logo from "./Logo.astro";
+import { nav, site } from "../lib/site";
+---
+
+<footer class="border-t border-line bg-paper-2">
+  <div class="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr]">
+    <div class="max-w-sm">
+      <a href="/" class="flex items-center gap-2.5 font-display text-lg font-bold">
+        <Logo size={26} />
+        {site.name}
+      </a>
+      <p class="mt-4 text-sm leading-relaxed text-ink-2">
+        A learning project inspired by Robert Nystrom's book{" "}
+        <a class="underline decoration-line underline-offset-4 hover:decoration-accent" href="https://craftinginterpreters.com/">Crafting Interpreters</a>.
+        Written in Python, one small step at a time.
+      </p>
+    </div>
+    <nav aria-label="Footer">
+      <p class="text-xs font-semibold uppercase tracking-[0.14em] text-ink-3">Explore</p>
+      <ul class="mt-4 grid grid-cols-2 gap-x-6 gap-y-2.5 text-sm">
+        {nav.map((item) => (
+          <li><a href={item.href} class="text-ink-2 hover:text-ink">{item.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</footer>

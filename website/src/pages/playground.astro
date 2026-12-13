@@ -1,0 +1,28 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Playground from "../components/playground/Playground";
+---
+
+<BaseLayout
+  title="Playground"
+  description="Write and run miniLang in your browser. It runs the real miniLang, with sample programs and links you can share."
+>
+  <section class="mx-auto max-w-7xl px-5 pb-20 pt-10 sm:px-8 sm:pt-14">
+    <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div class="max-w-2xl">
+        <p class="text-sm font-semibold uppercase tracking-[0.14em] text-accent-text">Playground</p>
+        <h1 class="mt-2 text-4xl font-bold sm:text-5xl">Write and run miniLang</h1>
+        <p class="mt-3 text-lg text-ink-2">
+          This is the real miniLang, running in your browser. Nothing you write leaves your computer.
+        </p>
+      </div>
+    </div>
+
+    <Playground client:only="react">
+      <div slot="fallback" class="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+        <div class="h-[28rem] animate-pulse rounded-2xl bg-code-bg lg:h-[36rem]"></div>
+        <div class="h-[18rem] animate-pulse rounded-2xl bg-code-bg lg:h-[36rem]"></div>
+      </div>
+    </Playground>
+  </section>
+</BaseLayout>

@@ -1,0 +1,239 @@
+/* ----------------------------------------------------------------------------
+   The Learn, Reference and Changelog pages: the text written in Markdown
+   (.prose-ml), and the code panels and runnable examples made from its code
+   blocks (.ml-*, built by src/lib/markdown/minilang-blocks.mjs).
+   Every colour comes from the tokens in global.css.
+   ------------------------------------------------------------------------- */
+
+.prose-ml {
+  color: var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.prose-ml > * + * { margin-top: 1.15em; }
+
+.prose-ml h2 {
+  margin-top: 2.4em;
+  font-size: 1.65rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.prose-ml h3 {
+  margin-top: 2em;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.prose-ml h2 + *, .prose-ml h3 + * { margin-top: 0.7em; }
+
+.prose-ml a {
+  color: var(--accent-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--accent) 35%, transparent);
+  text-underline-offset: 4px;
+}
+.prose-ml a:hover { text-decoration-color: var(--accent); }
+
+.prose-ml strong { font-weight: 650; }
+
+.prose-ml ul, .prose-ml ol { padding-left: 1.4em; }
+.prose-ml ul { list-style: disc; }
+.prose-ml ol { list-style: decimal; }
+.prose-ml li + li { margin-top: 0.35em; }
+.prose-ml li::marker { color: var(--ink-3); }
+
+/* Words of code inside a sentence: x = 5 */
+.prose-ml :not(pre) > code {
+  border-radius: 0.375rem;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  padding: 0.08em 0.4em;
+  font-family: var(--font-mono);
+  font-size: 0.86em;
+  white-space: nowrap;
+}
+
+/* A blockquote is a tip or a note. */
+.prose-ml blockquote {
+  border-left: 3px solid var(--accent);
+  border-radius: 0 0.75rem 0.75rem 0;
+  background: var(--accent-soft);
+  padding: 0.9em 1.2em;
+  color: var(--ink);
+}
+.prose-ml blockquote > * + * { margin-top: 0.6em; }
+
+.prose-ml table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+  display: block;
+  overflow-x: auto;
+}
+.prose-ml th {
+  text-align: left;
+  font-weight: 600;
+  color: var(--ink-2);
+  border-bottom: 2px solid var(--line);
+  padding: 0.5em 1em 0.5em 0;
+}
+.prose-ml td {
+  border-bottom: 1px solid var(--line);
+  padding: 0.55em 1em 0.55em 0;
+  vertical-align: top;
+}
+
+.prose-ml hr { border: 0; border-top: 1px solid var(--line); margin: 2.5em 0; }
+
+/* Exercises: a <details> with the answer inside. */
+.prose-ml details {
+  border: 1px solid var(--line);
+  border-radius: 0.9rem;
+  background: var(--card);
+  padding: 0.8em 1.2em;
+}
+.prose-ml details > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--accent-text);
+}
+.prose-ml details[open] > summary { margin-bottom: 0.8em; }
+
+/* ----------------------------------------------------------------------------
+   Code panels
+   ------------------------------------------------------------------------- */
+.ml-panel {
+  margin-top: 1.4em;
+  margin-bottom: 1.4em;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: var(--code-bg);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+.prose-ml > .ml-panel + :not(h2, h3) { margin-top: 0; }
+
+.ml-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  border-bottom: 1px solid var(--code-line);
+  background: var(--code-bar);
+  padding: 0.45rem 0.6rem 0.45rem 1rem;
+  min-height: 2.6rem;
+}
+.ml-dots { display: flex; gap: 0.375rem; }
+.ml-dots span { width: 0.625rem; height: 0.625rem; border-radius: 999px; background: var(--code-line); }
+.ml-title {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--code-muted);
+}
+
+.ml-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+.ml-actions[hidden] { display: none; }
+.ml-narrow { display: none; }
+@media (max-width: 30rem) {
+  .ml-wide { display: none; }
+  .ml-narrow { display: inline; }
+  .ml-actions { gap: 0; }
+}
+
+.ml-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--code-muted);
+  transition: color 0.15s, background-color 0.15s;
+  cursor: pointer;
+}
+.ml-btn:hover { color: var(--code-text); background: var(--code-line); }
+.prose-ml a.ml-btn { color: var(--code-muted); font-weight: 500; text-decoration: none; }
+.prose-ml a.ml-btn:hover { color: var(--code-text); }
+.ml-btn:disabled { opacity: 0.5; cursor: progress; }
+.ml-btn svg { width: 0.7rem; height: 0.7rem; }
+
+.ml-run {
+  background: var(--tok-keyword);
+  color: #04140a;
+  font-weight: 650;
+  padding-inline: 0.9rem;
+}
+.ml-run:hover { background: var(--tok-keyword); color: #04140a; filter: brightness(1.08); }
+.ml-run.is-stop { background: var(--code-text); }
+
+.ml-code pre {
+  overflow-x: auto;
+  padding: 0.9rem 0;
+  font-family: var(--font-mono);
+  color: var(--code-text);
+}
+.ml-line {
+  display: grid;
+  grid-template-columns: 2.75rem 1fr;
+  padding-right: 1.25rem;
+}
+.ml-plain .ml-line { grid-template-columns: 1fr; padding-left: 1.25rem; }
+.ml-ln {
+  user-select: none;
+  padding-right: 1rem;
+  text-align: right;
+  color: var(--code-ln);
+}
+.ml-line > span:last-child { white-space: pre; }
+
+.ml-editor { border-bottom: 1px solid transparent; }
+
+.ml-output {
+  border-top: 1px solid var(--code-line);
+  background: color-mix(in srgb, var(--code-bar) 60%, transparent);
+  padding: 0.7rem 1.25rem 0.9rem;
+}
+.ml-output-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  justify-content: space-between;
+  margin-bottom: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--code-muted);
+}
+.ml-status {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.75rem;
+}
+.ml-status[data-tone="good"] { color: var(--tok-keyword); }
+.ml-status[data-tone="bad"] { color: #ff8f87; }
+.ml-status[data-tone="busy"] { color: var(--tok-number); }
+
+.ml-output pre {
+  overflow-anchor: none; /* the output follows new lines itself */
+  max-height: 22rem;
+  overflow: auto;
+  font-family: var(--font-mono);
+  color: var(--code-text);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ml-out-line { display: block; }
+.ml-out-error { color: #ff8f87; }
+.ml-out-note { color: var(--code-muted); font-style: italic; }
+
+[data-running] .ml-output pre { opacity: 0.95; }

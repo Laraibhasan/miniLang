@@ -1,0 +1,42 @@
+---
+import { render } from "astro:content";
+import DocsLayout from "../../layouts/DocsLayout.astro";
+import { pages, type DocPage, type NavGroup } from "../../lib/docs";
+
+export async function getStaticPaths() {
+  const all = await pages("reference");
+  return all.map((page, i) => ({
+    params: { slug: page.slug },
+    props: { page, all, prev: all[i - 1], next: all[i + 1] },
+  }));
+}
+
+interface Props {
+  page: DocPage<"reference">;
+  all: DocPage<"reference">[];
+  prev?: DocPage<"reference">;
+  next?: DocPage<"reference">;
+}
+const { page, all, prev, next } = Astro.props;
+const { Content } = await render(page.entry);
+
+// The sidebar, grouped by each page's "group", in page order.
+const nav: NavGroup[] = [];
+for (const p of all) {
+  let group = nav.find((g) => g.heading === p.entry.data.group);
+  if (!group) nav.push((group = { heading: p.entry.data.group, links: [] }));
+  group.links.push({ href: p.href, label: p.title });
+}
+---
+
+<DocsLayout
+  title={page.title}
+  description={page.description}
+  eyebrow={`Reference · ${page.entry.data.group}`}
+  navLabel="Reference"
+  nav={nav}
+  prev={prev}
+  next={next}
+>
+  <Content />
+</DocsLayout>

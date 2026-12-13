@@ -1,0 +1,33 @@
+---
+// A highlighted miniLang program in an editor-style window, with optional output.
+import { highlight } from "../lib/highlight";
+
+interface Props {
+  code: string;
+  filename?: string;
+  output?: string[];
+  class?: string;
+}
+const { code, filename = "program.ml", output, class: className = "" } = Astro.props;
+const lines = code.replace(/\n$/, "").split("\n");
+---
+
+<figure class:list={["overflow-hidden rounded-2xl bg-code-bg text-[0.875rem] shadow-lift ring-1 ring-black/5", className]}>
+  <div class="flex items-center gap-3 border-b border-code-line bg-code-bar px-4 py-2.5">
+    <span class="flex gap-1.5" aria-hidden="true">
+      <span class="size-2.5 rounded-full bg-code-line"></span>
+      <span class="size-2.5 rounded-full bg-code-line"></span>
+      <span class="size-2.5 rounded-full bg-code-line"></span>
+    </span>
+    <figcaption class="font-mono text-xs text-code-muted">{filename}</figcaption>
+  </div>
+  <pre class="overflow-x-auto px-0 py-4 font-mono leading-[1.7]"><code>{lines.map((line, i) => (
+    <span class="grid grid-cols-[3rem_1fr] pr-5"><span class="select-none pr-4 text-right text-code-ln" aria-hidden="true">{i + 1}</span><span set:html={highlight(line) || " "} /></span>
+  ))}</code></pre>
+  {output && (
+    <div class="border-t border-code-line bg-code-bar/60 px-5 py-4">
+      <p class="mb-2 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-code-muted">Output</p>
+      <pre class="font-mono leading-[1.7] text-code-text">{output.join("\n")}</pre>
+    </div>
+  )}
+</figure>

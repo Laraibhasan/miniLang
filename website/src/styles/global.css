@@ -1,0 +1,212 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+@import "./docs.css";
+
+/* Dark mode follows the data-theme attribute on <html>, set by BaseLayout. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ----------------------------------------------------------------------------
+   Design tokens. Every colour on the site comes from here, so a restyle means
+   changing these values, not hunting through components.
+   Palette: Phosphor, a quiet green-grey by day and a green terminal by night.
+   ------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;
+
+  --paper: #f1f3ed;      /* page background */
+  --paper-2: #e5e9de;    /* alternate section background */
+  --card: #fafbf7;       /* raised surfaces */
+  --ink: #14201a;        /* main text */
+  --ink-2: #43514a;      /* secondary text */
+  --ink-3: #5c6a62;      /* hints and captions */
+  --line: #ccd3c4;       /* borders */
+  --accent: #1d7a3e;     /* brand green: buttons, highlights */
+  --accent-ink: #ffffff; /* text on accent */
+  --accent-text: #1b6a37;/* accent used as text on paper (AA contrast) */
+  --accent-soft: #d8ecdc;
+
+  /* The three stages of miniLang, used consistently across the site. */
+  --scan: #965800;
+  --compile: #6a3fb0;
+  --run: #0a6c7d;
+  --scan-soft: #f4ead6;
+  --compile-soft: #ebe5f6;
+  --run-soft: #d9edf0;
+
+  /* Code panels stay dark in both themes. */
+  --code-bg: #0f1511;
+  --code-bar: #161e19;
+  --code-line: #28332c;
+  --code-text: #e3efe6;
+  --code-muted: #8a9b91;
+  --code-ln: #76877d;    /* line numbers: dimmer than code-muted, still readable (4.5:1 or more) */
+  --tok-keyword: #6ef59a;
+  --tok-string: #ead58b;
+  --tok-number: #f7c873;
+  --tok-builtin: #93c5fd;
+  --tok-comment: #7f9086;
+  --tok-op: #c3cfc6;
+
+  --shadow-lg: 0 1px 2px rgb(20 32 26 / 0.06), 0 12px 40px -12px rgb(20 32 26 / 0.22);
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --paper: #0b0f0c;
+  --paper-2: #101612;
+  --card: #131a15;
+  --ink: #d9f2df;
+  --ink-2: #9fbfa8;
+  --ink-3: #7a9886;
+  --line: #24332b;
+  --accent: #5cf28a;
+  --accent-ink: #04140a;
+  --accent-text: #7af5a0;
+  --accent-soft: #123320;
+
+  --scan: #f5c451;
+  --compile: #b9a2ff;
+  --run: #5ad8ea;
+  --scan-soft: #2b2410;
+  --compile-soft: #211c36;
+  --run-soft: #0f2b30;
+
+  --code-bg: #060907;
+  --code-bar: #0e130f;
+  --code-line: #1f2a23;
+
+  --shadow-lg: 0 1px 2px rgb(0 0 0 / 0.4), 0 16px 48px -16px rgb(0 0 0 / 0.7);
+}
+
+/* Expose the tokens as Tailwind utilities: bg-paper, text-ink-2, border-line… */
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-card: var(--card);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-scan: var(--scan);
+  --color-compile: var(--compile);
+  --color-run: var(--run);
+  --color-scan-soft: var(--scan-soft);
+  --color-compile-soft: var(--compile-soft);
+  --color-run-soft: var(--run-soft);
+  --color-code-bg: var(--code-bg);
+  --color-code-bar: var(--code-bar);
+  --color-code-line: var(--code-line);
+  --color-code-text: var(--code-text);
+  --color-code-muted: var(--code-muted);
+  --color-code-ln: var(--code-ln);
+
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", monospace;
+
+  --shadow-lift: var(--shadow-lg);
+}
+
+/* ----------------------------------------------------------------------------
+   Base
+   ------------------------------------------------------------------------- */
+@layer base {
+  html {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+  }
+
+  body {
+    min-height: 100dvh;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Show exactly what to type: no ligatures turning >= into a single symbol. */
+  code, pre, kbd, .font-mono {
+    font-variant-ligatures: none;
+    font-feature-settings: "liga" 0, "calt" 0;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   miniLang syntax colours, shared by every code view on the site.
+   ------------------------------------------------------------------------- */
+.tok-keyword { color: var(--tok-keyword); font-weight: 600; }
+.tok-string { color: var(--tok-string); }
+.tok-number { color: var(--tok-number); }
+.tok-builtin { color: var(--tok-builtin); }
+.tok-comment { color: var(--tok-comment); font-style: italic; }
+.tok-op { color: var(--tok-op); }
+.tok-name { color: var(--code-text); }
+
+/* ----------------------------------------------------------------------------
+   Motion. Elements with data-reveal fade up when scrolled into view
+   (BaseLayout adds .is-visible). Everything is skipped for people who ask
+   their system for reduced motion.
+   ------------------------------------------------------------------------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+.rise {
+  animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.7s ease, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: calc(var(--i, 0) * 70ms);
+}
+
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+}

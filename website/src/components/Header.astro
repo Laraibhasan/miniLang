@@ -1,0 +1,116 @@
+---
+import Logo from "./Logo.astro";
+import ThemeToggle from "./ThemeToggle.astro";
+import { nav, site } from "../lib/site";
+
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrent = (href: string) => path === href || path.startsWith(href + "/");
+---
+
+<header
+  class="sticky top-0 z-50 border-b border-transparent bg-paper/80 backdrop-blur-md transition-colors data-[scrolled]:border-line"
+  data-site-header
+  transition:persist
+>
+  <div class="mx-auto flex h-16 max-w-6xl items-center gap-6 px-5 sm:px-8">
+    <a href="/" class="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight">
+      <Logo size={28} />
+      {site.name}
+    </a>
+
+    <nav aria-label="Main" class="ml-auto hidden md:block">
+      <ul class="flex items-center gap-1 text-[0.94rem]">
+        {
+          nav.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                aria-current={isCurrent(item.href) ? "page" : undefined}
+                class="relative rounded-full px-3.5 py-2 text-ink-2 transition-colors hover:text-ink aria-[current=page]:text-ink aria-[current=page]:after:absolute aria-[current=page]:after:inset-x-3.5 aria-[current=page]:after:-bottom-[13px] aria-[current=page]:after:h-0.5 aria-[current=page]:after:rounded-full aria-[current=page]:after:bg-accent"
+              >
+                {item.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <div class="ml-auto flex items-center gap-1 md:ml-0">
+      <ThemeToggle />
+      <button
+        type="button"
+        class="grid size-9 place-items-center rounded-full text-ink-2 hover:bg-paper-2 hover:text-ink md:hidden"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav"
+        data-menu-button
+      >
+        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <nav id="mobile-nav" aria-label="Main" class="hidden border-t border-line bg-paper md:hidden" data-mobile-nav>
+    <ul class="mx-auto flex max-w-6xl flex-col px-5 py-3">
+      {
+        nav.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              aria-current={isCurrent(item.href) ? "page" : undefined}
+              class="block rounded-lg px-3 py-3 text-ink-2 hover:bg-paper-2 hover:text-ink aria-[current=page]:font-semibold aria-[current=page]:text-accent-text"
+            >
+              {item.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>
+
+<script>
+  function setup() {
+    const header = document.querySelector<HTMLElement>("[data-site-header]");
+    const button = document.querySelector<HTMLButtonElement>("[data-menu-button]");
+    const menu = document.querySelector<HTMLElement>("[data-mobile-nav]");
+    if (!header || !button || !menu) return;
+
+    // The header is kept across page changes, so refresh the current link.
+    const path = location.pathname.replace(/\/$/, "") || "/";
+    for (const link of header.querySelectorAll<HTMLAnchorElement>("nav a")) {
+      const href = link.getAttribute("href")!;
+      if (path === href || path.startsWith(href + "/")) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
+
+    const close = () => {
+      menu.classList.add("hidden");
+      button.setAttribute("aria-expanded", "false");
+      button.setAttribute("aria-label", "Open menu");
+    };
+    button.onclick = () => {
+      const open = menu.classList.toggle("hidden") === false;
+      button.setAttribute("aria-expanded", String(open));
+      button.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    };
+    close();
+
+    const onScroll = () => header.toggleAttribute("data-scrolled", scrollY > 8);
+    onScroll();
+    window.onscroll = onScroll;
+  }
+  document.addEventListener("astro:page-load", setup);
+
+  // Escape closes the phone menu and puts the focus back on its button.
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    const button = document.querySelector<HTMLButtonElement>("[data-menu-button]");
+    if (button?.getAttribute("aria-expanded") !== "true") return;
+    button.click();
+    button.focus();
+  });
+</script>

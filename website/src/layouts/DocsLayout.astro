@@ -1,0 +1,129 @@
+---
+// The layout for a Learn or Reference page: a sidebar listing the pages, the
+// page itself, and links to the previous and next page. Its examples are made
+// runnable by lib/minilang/examples-client.ts.
+import BaseLayout from "./BaseLayout.astro";
+import type { NavGroup } from "../lib/docs";
+
+interface Props {
+  title: string;
+  description: string;
+  eyebrow: string; // the small line above the title, e.g. "Lesson 3"
+  navLabel: string; // e.g. "Lessons"
+  nav: NavGroup[];
+  prev?: { href: string; title: string };
+  next?: { href: string; title: string };
+}
+const { title, description, eyebrow, navLabel, nav, prev, next } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, "");
+const current = nav.flatMap((g) => g.links).find((l) => l.href === path);
+---
+
+<BaseLayout title={title} description={description}>
+  <div class="mx-auto grid max-w-6xl gap-x-14 px-5 pb-24 pt-8 sm:px-8 lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:pt-12">
+    <!-- On small screens the page list folds into a menu above the page. -->
+    <details class="docs-nav-mobile mb-8 rounded-xl border border-line bg-card lg:hidden">
+      <summary class="flex cursor-pointer items-center justify-between px-4 py-3 text-sm font-semibold">
+        <span><span class="text-ink-3">{navLabel}:</span> {current?.label ?? title}</span>
+        <svg class="size-4 text-ink-3 transition-transform" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+      </summary>
+      <div class="border-t border-line px-2 pb-3 pt-1">
+        {nav.map((group) => (
+          <div class="mt-3">
+            {group.heading && <p class="px-3 pb-1 text-xs font-semibold uppercase tracking-[0.12em] text-ink-3">{group.heading}</p>}
+            <ul>
+              {group.links.map((link) => (
+                <li>
+                  <a href={link.href} aria-current={link.href === path ? "page" : undefined} class="group flex gap-2.5 rounded-lg px-3 py-2 text-[0.94rem] text-ink-2 hover:bg-paper-2 hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:font-semibold aria-[current=page]:text-ink">
+                    {link.number !== undefined && <span class="w-5 shrink-0 font-mono text-xs leading-6 text-ink-3 group-aria-[current=page]:text-ink-2">{link.number}</span>}
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </details>
+
+    <aside class="hidden lg:block">
+      <nav aria-label={navLabel} data-docs-nav class="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto pb-6 pr-2">
+        {nav.map((group, i) => (
+          <div class:list={[i > 0 && "mt-6"]}>
+            <p class="px-3 pb-2 text-xs font-semibold uppercase tracking-[0.12em] text-ink-3">{group.heading ?? navLabel}</p>
+            <ul class="space-y-0.5">
+              {group.links.map((link) => (
+                <li>
+                  <a href={link.href} aria-current={link.href === path ? "page" : undefined} class="group flex gap-2.5 rounded-lg px-3 py-1.5 text-[0.92rem] leading-6 text-ink-2 transition-colors hover:bg-paper-2 hover:text-ink aria-[current=page]:bg-accent-soft aria-[current=page]:font-semibold aria-[current=page]:text-ink">
+                    {link.number !== undefined && <span class="w-5 shrink-0 font-mono text-xs leading-6 text-ink-3 group-aria-[current=page]:text-ink-2">{link.number}</span>}
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </nav>
+    </aside>
+
+    <article class="min-w-0 max-w-[46rem]">
+      <header>
+        <p class="rise text-sm font-semibold uppercase tracking-[0.14em] text-accent-text">{eyebrow}</p>
+        <h1 class="rise mt-2 text-4xl font-bold sm:text-[2.75rem] sm:leading-[1.08]" style="--i:1">{title}</h1>
+        <p class="rise mt-4 text-lg leading-relaxed text-ink-2" style="--i:2">{description}</p>
+      </header>
+
+      <div class="prose-ml rise mt-8" style="--i:3">
+        <slot />
+      </div>
+
+      {(prev || next) && (
+        <nav aria-label="Previous and next" class="mt-16 grid gap-3 border-t border-line pt-8 sm:grid-cols-2">
+          {prev ? (
+            <a href={prev.href} class="group rounded-xl border border-line bg-card px-5 py-4 transition hover:border-ink-3">
+              <span class="text-xs font-semibold uppercase tracking-[0.12em] text-ink-3">← Previous</span>
+              <span class="mt-1 block font-semibold group-hover:text-accent-text">{prev.title}</span>
+            </a>
+          ) : <span />}
+          {next && (
+            <a href={next.href} class="group rounded-xl border border-line bg-card px-5 py-4 text-right transition hover:border-ink-3">
+              <span class="text-xs font-semibold uppercase tracking-[0.12em] text-ink-3">Next →</span>
+              <span class="mt-1 block font-semibold group-hover:text-accent-text">{next.title}</span>
+            </a>
+          )}
+        </nav>
+      )}
+    </article>
+  </div>
+</BaseLayout>
+
+<style>
+  .docs-nav-mobile[open] summary svg { transform: rotate(180deg); }
+  .docs-nav-mobile summary::-webkit-details-marker { display: none; }
+  .docs-nav-mobile summary { list-style: none; }
+</style>
+
+<script>
+  import "../lib/minilang/examples-client";
+
+  // Moving to another page swaps in a new sidebar, which would start scrolled
+  // to the top. Keep the old scroll position, and make sure the current page's
+  // link can be seen.
+  let kept: { label: string | null; top: number } | null = null;
+  document.addEventListener("astro:before-swap", () => {
+    const nav = document.querySelector<HTMLElement>("[data-docs-nav]");
+    kept = nav ? { label: nav.getAttribute("aria-label"), top: nav.scrollTop } : null;
+  });
+  function placeSidebar() {
+    const nav = document.querySelector<HTMLElement>("[data-docs-nav]");
+    if (!nav) return;
+    if (kept && kept.label === nav.getAttribute("aria-label")) nav.scrollTop = kept.top;
+    kept = null;
+    const link = nav.querySelector<HTMLElement>("[aria-current=page]");
+    if (link && (link.offsetTop < nav.scrollTop || link.offsetTop + link.offsetHeight > nav.scrollTop + nav.clientHeight)) {
+      nav.scrollTop = link.offsetTop - nav.clientHeight / 3;
+    }
+  }
+  document.addEventListener("astro:after-swap", placeSidebar);
+  document.addEventListener("astro:page-load", placeSidebar);
+</script>

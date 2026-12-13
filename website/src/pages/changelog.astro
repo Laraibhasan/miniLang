@@ -1,0 +1,50 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { Content } from "../content/changelog.md";
+---
+
+<BaseLayout title="Changelog" description="Every step of miniLang, from the first stack-based VM to lists and this website.">
+  <div class="mx-auto max-w-3xl px-5 pb-24 pt-12 sm:px-8 md:pt-16">
+    <p class="rise text-sm font-semibold uppercase tracking-[0.14em] text-accent-text">Changelog</p>
+    <h1 class="rise mt-3 text-4xl font-bold sm:text-5xl" style="--i:1">How miniLang grew</h1>
+    <p class="rise mt-4 text-lg leading-relaxed text-ink-2" style="--i:2">
+      miniLang was built in small steps, each one tested before the next began. Newest first. The examples run
+      on today's miniLang, so every one of them is checked to still work.
+    </p>
+    <div class="prose-ml changelog rise mt-10" style="--i:3">
+      <Content />
+    </div>
+  </div>
+</BaseLayout>
+
+<style>
+  /* Each step is a point on a line down the left. */
+  .changelog {
+    position: relative;
+    padding-left: 2rem;
+    border-left: 2px solid var(--line);
+    margin-left: 0.4rem;
+  }
+  .changelog :global(h2) {
+    position: relative;
+    margin-top: 3rem;
+  }
+  .changelog :global(h2:first-child) {
+    margin-top: 0;
+  }
+  .changelog :global(h2)::before {
+    content: "";
+    position: absolute;
+    left: calc(-2rem - 7px);
+    top: 0.45em;
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--accent);
+    box-shadow: 0 0 0 4px var(--paper);
+  }
+</style>
+
+<script>
+  import "../lib/minilang/examples-client";
+</script>

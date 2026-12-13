@@ -1,0 +1,71 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { highlight } from "../../lib/highlight";
+import { pages } from "../../lib/docs";
+
+const all = await pages("reference");
+const groups: { heading: string; items: typeof all }[] = [];
+for (const page of all) {
+  const heading = page.entry.data.group;
+  let group = groups.find((g) => g.heading === heading);
+  if (!group) groups.push((group = { heading, items: [] }));
+  group.items.push(page);
+}
+
+// The whole language on one card. These are shapes to remember, not programs
+// (… stands for a block): the reference pages have the runnable, checked examples.
+const cheatsheet = [
+  ["Print", `print "Hi, " + name`],
+  ["Variable", `count = count + 1`],
+  ["Decision", `if x > 0 { … } else { … }`],
+  ["Loop", `while x < 10 { … }`],
+  ["Count", `for i from 1 to 10 step 2 { … }`],
+  ["Each item", `for fruit in fruits { … }`],
+  ["List", `fruits = ["apple", "fig"]`],
+  ["Function", `func double(n) { return n * 2 }`],
+];
+---
+
+<BaseLayout title="Reference" description="Every feature of miniLang, with its syntax, examples and the errors you might see.">
+  <section class="mx-auto max-w-6xl px-5 pb-24 pt-12 sm:px-8 md:pt-16">
+    <div class="grid gap-12 lg:grid-cols-[1fr_1.05fr] lg:items-end">
+      <div>
+        <p class="rise text-sm font-semibold uppercase tracking-[0.14em] text-accent-text">Reference</p>
+        <h1 class="rise mt-3 text-4xl font-bold sm:text-[3.4rem] sm:leading-[1.05]" style="--i:1">Everything miniLang can do</h1>
+        <p class="rise mt-5 max-w-xl text-lg leading-relaxed text-ink-2" style="--i:2">
+          Every feature of the language on its own page, with its exact rules, examples you can run, and the
+          error messages it can give. New to programming? The <a href="/learn" class="font-semibold text-accent-text underline decoration-accent/30 underline-offset-4 hover:decoration-accent">lessons</a> are a gentler start.
+        </p>
+      </div>
+      <div class="rise overflow-hidden rounded-2xl bg-code-bg shadow-lift" style="--i:2">
+        <p class="border-b border-code-line bg-code-bar px-5 py-2.5 font-mono text-xs text-code-muted">miniLang on one card</p>
+        <dl class="grid grid-cols-[6.5rem_1fr] gap-x-4 gap-y-1.5 px-5 py-4 font-mono text-[0.84rem]">
+          {cheatsheet.map(([label, code]) => (
+            <>
+              <dt class="text-code-muted">{label}</dt>
+              <dd class="overflow-x-auto whitespace-pre" set:html={highlight(code)} />
+            </>
+          ))}
+        </dl>
+      </div>
+    </div>
+
+    <div class="mt-16 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      {groups.map((group, g) => (
+        <section data-reveal style={`--i:${g % 3}`}>
+          <h2 class="border-b border-line pb-2 text-sm font-semibold uppercase tracking-[0.12em] text-ink-3">{group.heading}</h2>
+          <ul class="mt-2">
+            {group.items.map((page) => (
+              <li>
+                <a href={page.href} class="group -mx-3 block rounded-xl px-3 py-2.5 transition-colors hover:bg-paper-2">
+                  <span class="font-semibold group-hover:text-accent-text">{page.title}</span>
+                  <span class="mt-0.5 block text-[0.92rem] leading-snug text-ink-2">{page.description}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </section>
+</BaseLayout>

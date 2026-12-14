@@ -10,6 +10,7 @@ import type { EditorView } from "@codemirror/view";
 import { navigate } from "astro:transitions/client";
 import { MiniLang, type Status } from "./client";
 import { encodeProgram } from "./share";
+import { url } from "../site";
 
 const MAX_LINES = 1000; // an example's output panel keeps the last 1000 lines
 
@@ -215,7 +216,7 @@ async function edit(ex: Example) {
 
 async function openInPlayground(ex: Example) {
   const encoded = await encodeProgram(codeOf(ex));
-  navigate(`/playground#code=${encoded}`);
+  navigate(url(`/playground#code=${encoded}`));
 }
 
 function setUp(root: HTMLElement) {

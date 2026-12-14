@@ -12,8 +12,18 @@ import { minilangBlocks } from './src/lib/markdown/minilang-blocks.mjs';
 // the language's Python files and examples from ../language.
 const project = fileURLToPath(new URL('..', import.meta.url));
 
+// The site is published on GitHub Pages at https://laraibhasan.github.io/miniLang/,
+// so every page lives under /miniLang. Links in the code use url() from
+// src/lib/site.ts, and links in Markdown get the prefix from minilangBlocks.
+// With a custom domain, change base to '/' and nothing else.
+const site = 'https://laraibhasan.github.io';
+const base = '/miniLang';
+
 // https://astro.build/config
 export default defineConfig({
+  site,
+  base,
+
   integrations: [react(), mdx()],
 
   // No Astro toolbar at the bottom of the page during "npm run dev".
@@ -24,7 +34,7 @@ export default defineConfig({
   // highlighter is needed.
   markdown: {
     syntaxHighlight: false,
-    processor: satteri({ mdastPlugins: [minilangBlocks] }),
+    processor: satteri({ mdastPlugins: [minilangBlocks(base)] }),
   },
 
   vite: {

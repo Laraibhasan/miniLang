@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import CodeWindow from "../../components/CodeWindow.astro";
 import { pages } from "../../lib/docs";
+import { url } from "../../lib/site";
 
 const lessons = await pages("learn");
 const first = lessons[0];
@@ -46,7 +47,7 @@ const first = lessons[0];
       ))}
     </ol>
     <p class="mt-10 text-ink-2" data-reveal>
-      Already know another language? The <a href="/reference" class="font-semibold text-accent-text underline decoration-accent/30 underline-offset-4 hover:decoration-accent">reference</a> covers everything faster.
+      Already know another language? The <a href={url("/reference")} class="font-semibold text-accent-text underline decoration-accent/30 underline-offset-4 hover:decoration-accent">reference</a> covers everything faster.
     </p>
   </section>
 </BaseLayout>

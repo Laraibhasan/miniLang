@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { highlight } from "../lib/highlight";
+import { url } from "../lib/site";
 ---
 
 <BaseLayout title="Page not found">
@@ -8,6 +9,6 @@ import { highlight } from "../lib/highlight";
     <p class="rise font-mono text-sm text-ink-3">Error on line 404</p>
     <h1 class="rise mt-4 text-5xl font-bold" style="--i:1">This page does not exist</h1>
     <pre class="rise mx-auto mt-8 w-fit rounded-xl bg-code-bg px-5 py-3 text-left font-mono text-sm" style="--i:2"><code set:html={highlight('print "Let\'s go home"')} /></pre>
-    <a href="/" class="rise mt-10 inline-flex rounded-full bg-accent px-6 py-3 font-semibold text-accent-ink" style="--i:3">Back to the home page</a>
+    <a href={url("/")} class="rise mt-10 inline-flex rounded-full bg-accent px-6 py-3 font-semibold text-accent-ink" style="--i:3">Back to the home page</a>
   </section>
 </BaseLayout>

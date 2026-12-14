@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import CodeWindow from "../components/CodeWindow.astro";
 import { highlight } from "../lib/highlight";
+import { url } from "../lib/site";
 
 // Every program and output on this page was run through the real miniLang.
 const heroCode = `# Greet everyone on the list
@@ -77,14 +78,14 @@ const steps = [
         </p>
         <div class="rise mt-9 flex flex-wrap gap-3" style="--i:3">
           <a
-            href="/learn"
+            href={url("/learn")}
             class="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 font-semibold text-accent-ink shadow-[0_6px_20px_-6px_var(--accent)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-8px_var(--accent)]"
           >
             Start learning
             <span class="transition-transform group-hover:translate-x-0.5" aria-hidden="true">→</span>
           </a>
           <a
-            href="/how-it-works"
+            href={url("/how-it-works")}
             class="inline-flex items-center gap-2 rounded-full border border-line bg-card px-6 py-3 font-semibold transition hover:-translate-y-0.5 hover:border-ink-3"
           >
             See how it works
@@ -165,7 +166,7 @@ const steps = [
       </ol>
 
       <p class="mt-10 text-center" data-reveal>
-        <a href="/how-it-works" class="font-semibold text-accent-text underline decoration-accent/30 underline-offset-4 hover:decoration-accent">
+        <a href={url("/how-it-works")} class="font-semibold text-accent-text underline decoration-accent/30 underline-offset-4 hover:decoration-accent">
           Step through your own code in the visualizer →
         </a>
       </p>
@@ -205,7 +206,7 @@ const steps = [
           <h2 class="mt-3 text-3xl font-bold sm:text-[2.6rem] sm:leading-[1.1]">Twelve small steps, each one tested</h2>
           <p class="mt-4 text-lg text-ink-2">747 automated tests check that every feature keeps working after each change.</p>
         </div>
-        <a href="/changelog" class="font-semibold text-accent-text underline decoration-accent/30 underline-offset-4 hover:decoration-accent">Read the changelog →</a>
+        <a href={url("/changelog")} class="font-semibold text-accent-text underline decoration-accent/30 underline-offset-4 hover:decoration-accent">Read the changelog →</a>
       </div>
       <ol class="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         {steps.map((s, i) => (
@@ -224,7 +225,7 @@ const steps = [
       <h2 class="text-3xl font-bold sm:text-5xl">Write your first program in a minute</h2>
       <p class="mx-auto mt-5 max-w-xl text-lg text-ink-2">No installation needed. Open the playground and press Run.</p>
       <a
-        href="/playground"
+        href={url("/playground")}
         class="mt-9 inline-flex items-center gap-2 rounded-full bg-ink px-7 py-3.5 font-semibold text-paper transition hover:-translate-y-0.5"
       >
         Open the playground <span aria-hidden="true">→</span>

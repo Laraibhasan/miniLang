@@ -47,7 +47,7 @@ export function outputLines(lines) {
     .join("");
 }
 
-function example(value, meta) {
+function example(value, meta, base) {
   const { code, output } = parseExample(value);
   const title = blockTitle(meta);
   const expected = output ?? [];
@@ -55,7 +55,7 @@ function example(value, meta) {
   return `<figure class="ml-panel ml-example not-prose" data-example data-code="${escape(code)}" data-expected="${escape(JSON.stringify(expected))}">
 <div class="ml-bar">${bar(title ?? "")}<div class="ml-actions" data-actions hidden>
 <button type="button" class="ml-btn" data-edit>Edit</button>
-<a class="ml-btn" data-open href="/playground"><span class="ml-wide">Open in playground</span><span class="ml-narrow">Playground</span></a>
+<a class="ml-btn" data-open href="${base}/playground"><span class="ml-wide">Open in playground</span><span class="ml-narrow">Playground</span></a>
 <button type="button" class="ml-btn ml-run" data-run><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" fill="currentColor"/></svg><span>Run</span></button>
 </div></div>
 <div class="ml-code" data-code-view><pre><code>${codeLines(code, true, true)}</code></pre></div>
@@ -73,14 +73,24 @@ function staticBlock(value, colour, label) {
   return `<figure class="ml-panel not-prose">${label ? `<div class="ml-bar">${bar(label)}</div>` : ""}<div class="ml-code ml-plain"><pre><code>${codeLines(value.replace(/\s+$/, ""), colour, false)}</code></pre></div></figure>`;
 }
 
-export const minilangBlocks = defineMdastPlugin({
+// base is the site's address prefix (Astro's base, such as "/miniLang"). Links
+// in the Markdown that start with "/", such as [for](/reference/for), get it
+// in front, so the lessons can be written as if the site were at the root.
+export const minilangBlocks = (base = "") => {
+  base = base.replace(/\/+$/, "");
+  return defineMdastPlugin({
   name: "minilang-blocks",
-  options: { version },
+  options: { version, base },
+  link(node, ctx) {
+    if (base && node.url.startsWith("/") && !node.url.startsWith("//") && !node.url.startsWith(base + "/"))
+      ctx.setProperty(node, "url", base + node.url);
+  },
   code(node, ctx) {
     let html;
-    if (node.lang === "minilang") html = example(node.value, node.meta);
+    if (node.lang === "minilang") html = example(node.value, node.meta, base);
     else if (node.lang === "syntax") html = staticBlock(node.value, true, blockTitle(node.meta) ?? "syntax");
     else html = staticBlock(node.value, false, blockTitle(node.meta));
     ctx.replaceNode(node, { type: "html", value: html });
   },
-});
+  });
+};

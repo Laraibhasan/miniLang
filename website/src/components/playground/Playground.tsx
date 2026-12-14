@@ -8,6 +8,7 @@ import { MiniLang, type Status } from "../../lib/minilang/client";
 import { errorLine, minilang, setErrorLine, theme } from "../../lib/minilang/editor";
 import { examples, STARTER } from "../../lib/minilang/examples";
 import { decodeProgram, encodeProgram, programFromHash } from "../../lib/minilang/share";
+import { url } from "../../lib/site";
 
 const SAVED = "minilang.playground.code";
 const MAX_LINES = 5000; // the output panel keeps the last 5000 lines
@@ -178,7 +179,7 @@ export default function Playground() {
   const stepThrough = async () => {
     if (!view.current) return;
     const encoded = await encodeProgram(view.current.state.doc.toString());
-    location.href = `/how-it-works#code=${encoded}`;
+    location.href = url(`/how-it-works#code=${encoded}`);
   };
 
   const reset = () => {

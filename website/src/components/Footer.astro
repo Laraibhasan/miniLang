@@ -1,12 +1,12 @@
 ---
 import Logo from "./Logo.astro";
-import { nav, site } from "../lib/site";
+import { nav, site, url } from "../lib/site";
 ---
 
 <footer class="border-t border-line bg-paper-2">
   <div class="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:px-8 md:grid-cols-[1.4fr_1fr]">
     <div class="max-w-sm">
-      <a href="/" class="flex items-center gap-2.5 font-display text-lg font-bold">
+      <a href={url("/")} class="flex items-center gap-2.5 font-display text-lg font-bold">
         <Logo size={26} />
         {site.name}
       </a>

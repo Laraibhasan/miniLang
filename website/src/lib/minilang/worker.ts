@@ -40,7 +40,7 @@ let trace: ((source: string) => string) | null = null;
 async function start() {
   const started = performance.now();
   try {
-    const indexURL = new URL(`${import.meta.env.BASE_URL}pyodide/`.replace(/\/{2,}/g, "/"), self.location.origin).href;
+    const indexURL = new URL(`${import.meta.env.BASE_URL.replace(/\/+$/, "")}/pyodide/`, self.location.origin).href;
     const { loadPyodide } = (await import(/* @vite-ignore */ `${indexURL}pyodide.mjs`)) as typeof import("pyodide");
     const pyodide: PyodideInterface = await loadPyodide({ indexURL });
 
